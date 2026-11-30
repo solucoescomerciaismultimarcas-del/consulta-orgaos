@@ -1103,12 +1103,37 @@ def _host(handler):
     return (handler.headers.get("Host") or "").split(":")[0].lower()
 
 
+# Assinantes do SigaLicita: o login deles (cookie sl_conta, de .sigalicita.com.br) também vale aqui.
+# O Score pergunta ao SigaLicita se a conta está em dia (teste grátis ou assinatura paga) e guarda a resposta por 5 minutos.
+COOKIE_CONTA = "sl_conta"
+SIGALICITA_URL = os.environ.get("SIGALICITA_URL", "https://sigalicita.com.br").rstrip("/")
+_conta_ok = {}
+
+
+def _conta_liberada(valor):
+    c = _conta_ok.get(valor)
+    if c and time.time() - c[0] < 300:
+        return c[1]
+    try:
+        req = urllib.request.Request(SIGALICITA_URL + "/api/conta-ok", headers={"Cookie": f"{COOKIE_CONTA}={valor}", "User-Agent": "SigaScore"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            ok = bool(json.loads(r.read().decode() or "{}").get("ok"))
+    except Exception:
+        ok = bool(c and c[1])  # SigaLicita fora do ar: mantém a última resposta
+    if len(_conta_ok) > 5000:
+        _conta_ok.clear()
+    _conta_ok[valor] = (time.time(), ok)
+    return ok
+
+
 def _logado(handler):
     if not _senha_site():
         return True
     for parte in (handler.headers.get("Cookie") or "").split(";"):
         nome, _, valor = parte.strip().partition("=")
         if nome == COOKIE_ACESSO and hmac.compare_digest(valor, _token_site()):
+            return True
+        if nome == COOKIE_CONTA and valor.count(".") == 2 and _conta_liberada(valor):
             return True
     return False
 
@@ -1157,7 +1182,8 @@ button{{width:100%;margin-top:14px;font:inherit;font-weight:800;padding:12px;bor
 <div class="sw"><input id="s" name="senha" type="password" autocomplete="current-password" required>
 <button type="button" class="olho" id="olho" aria-label="Mostrar senha" title="Mostrar senha" onclick="var s=document.getElementById('s'),v=s.type==='password';s.type=v?'text':'password';this.setAttribute('aria-label',v?'Esconder senha':'Mostrar senha');this.title=this.getAttribute('aria-label');this.classList.toggle('on',v);"><svg class="a" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="f" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg></button></div>
 <input type="hidden" name="volta" value="{e(_volta_segura(volta))}">
-<button type="submit">Entrar</button></form></body></html>"""
+<button type="submit">Entrar</button>
+<p style="margin:16px 0 0">Assinante do SigaLicita? <a href="{SIGALICITA_URL}/entrar" style="color:#38bdf8;font-weight:700">Entre pelo SigaLicita</a></p></form></body></html>"""
 
 
 def _barrar_sem_senha(handler, caminho):
@@ -1192,8 +1218,8 @@ def _redirecionar(handler, destino, cookie=None):
 def _tratar_entrar_sair(handler):
     """POST /entrar (confere a senha) e GET /sair. Devolve True se tratou."""
     caminho = urllib.parse.urlparse(handler.path).path
-    if handler.command == "GET" and caminho == "/sair":
-        _redirecionar(handler, "/", _cookie_acesso(handler, "", 0))
+    if handler.command == "GET" and caminho == "/sair":  # sai dos dois sites (o SigaLicita apaga o login de assinante)
+        _redirecionar(handler, SIGALICITA_URL + "/sair" if _host(handler).endswith("sigalicita.com.br") else "/", _cookie_acesso(handler, "", 0))
         return True
     if handler.command == "GET" and caminho == "/entrar":
         _redirecionar(handler, "/")
