@@ -1541,7 +1541,7 @@ td.forn small{display:block;color:var(--dim);font-size:12px}
 .metodo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;color:var(--muted);font-size:14px}
 .metodo summary{cursor:pointer;color:var(--ink);font-weight:700}
 .metodo p{margin:10px 0 0;max-width:75ch}
-footer{font-size:12px;color:var(--dim)}
+footer{font-size:12px;color:var(--dim)}footer .familia{display:inline-block;margin-top:8px;font-weight:600}footer .familia a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 @media (max-width:760px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1589,7 +1589,7 @@ footer{font-size:12px;color:var(--dim)}
     <p><b>80 ou mais:</b> bom pagador. <b>60 a 79:</b> regular. <b>Abaixo de 60:</b> mau pagador.</p>
     <p>Secretarias, autarquias e câmaras usam as contas do município ou estado a que pertencem. A nota é uma leitura dos dados públicos e não é uma certificação oficial.</p>
   </details>
-  <footer>Dados: Receita Federal (via BrasilAPI), SICONFI e Tesouro Transparente (Tesouro Nacional), Portal da Transparência (CGU).</footer>
+  <footer>Dados: Receita Federal (via BrasilAPI), SICONFI e Tesouro Transparente (Tesouro Nacional), Portal da Transparência (CGU).<br><span class="familia">MiraScore, uma ferramenta do <a href="https://namirapregao.com.br" target="_blank" rel="noopener">NaMiraPregão</a></span></footer>
 </div>
 
 <script>
