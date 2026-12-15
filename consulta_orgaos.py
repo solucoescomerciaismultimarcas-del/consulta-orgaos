@@ -1107,6 +1107,7 @@ def _host(handler):
 # O Score pergunta ao NaMiraPregão se a conta está em dia (teste grátis ou assinatura paga) e guarda a resposta por 5 minutos.
 COOKIE_CONTA = "sl_conta"
 SIGALICITA_URL = os.environ.get("SIGALICITA_URL", "https://namirapregao.com.br").rstrip("/")
+SCORE_DOMINIO = os.environ.get("SCORE_DOMINIO", "").strip().lower()  # endereço próprio do MiraScore, depois que o DNS estiver pronto
 if "sigalicita.com.br" in SIGALICITA_URL:  # endereço antigo, que saiu do ar
     SIGALICITA_URL = "https://namirapregao.com.br"
 
@@ -1163,8 +1164,8 @@ def _logado(handler):
 
 def _cookie_acesso(handler, valor, segundos):
     host = _host(handler)
-    extra = "; Domain=.sigalicita.com.br" if host.endswith("sigalicita.com.br") else ""
-    if host.endswith("sigalicita.com.br") or host.endswith(".onrender.com"):
+    extra = "; Domain=.namirapregao.com.br" if host.endswith("namirapregao.com.br") else "; Domain=.sigalicita.com.br" if host.endswith("sigalicita.com.br") else ""
+    if host.endswith("namirapregao.com.br") or host.endswith("sigalicita.com.br") or host.endswith(".onrender.com"):
         extra += "; Secure"
     return f"{COOKIE_ACESSO}={valor}; Path=/; Max-Age={segundos}; HttpOnly; SameSite=Lax{extra}"
 
@@ -1307,9 +1308,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
-        # endereço antigo (.onrender.com): leva para o endereço novo (o e-mail diário continua no antigo)
-        if _host(self).endswith(".onrender.com") and u.path in ("/", "/index.html", "/licitacao"):
-            return _redirecionar(self, "https://score.sigalicita.com.br" + self.path)
+        # endereço .onrender.com: leva ao endereço próprio só quando SCORE_DOMINIO estiver no Render (ex.: score.namirapregao.com.br)
+        if SCORE_DOMINIO and _host(self).endswith(".onrender.com") and u.path in ("/", "/index.html", "/licitacao"):
+            return _redirecionar(self, "https://" + SCORE_DOMINIO + self.path)
         q_passe = [v for k, v in urllib.parse.parse_qsl(u.query) if k == "passe"]
         if q_passe:  # veio do botão Score do NaMiraPregão: guarda o login e tira o passe do endereço
             resto = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k != "passe"])
