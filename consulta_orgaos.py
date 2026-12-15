@@ -1429,7 +1429,7 @@ button{font-family:inherit}
 /* Premium: grafite com fundo rosé embaixo, como no NaMiraPregão; o Black fica no preto */
 /* Premium: cartões escuros com borda grafite e campo de busca grafite claro, igual ao site */
 html.premium:not([data-theme="light"]){--bg:#30353C;--line2:#4A515C}
-html.premium:not([data-theme="light"]) :is(.busca,.ficha,.carregando,.metodo){background:linear-gradient(180deg,#161B21 0%,#12161B 100%);border-color:#4A515C;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.40)}
+html.premium:not([data-theme="light"]) :is(.busca,.ficha,.carregando,.metodo){--line:#3A414B;--surface2:#30353C;background:linear-gradient(180deg,#2A2F36 0%,#22262C 100%);border-color:#4A515C;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.40)}
 html.premium:not([data-theme="light"]) .campo input{background:#454B54!important;border-color:#59606B!important}
 /* Silver: fundo prata em degradê com letras pretas; cartões em grafite; campo de busca claro, igual ao site */
 html.silver:not([data-theme="light"]){--bg:#A7AEB8;--ink:#111418;--muted:#3B424C;--dim:#5A626E;--line:#98A0AB;--line2:#98A0AB}
