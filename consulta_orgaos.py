@@ -1313,7 +1313,7 @@ class Handler(BaseHTTPRequestHandler):
             return _redirecionar(self, "https://" + SCORE_DOMINIO + self.path)
         q_passe = [v for k, v in urllib.parse.parse_qsl(u.query) if k == "passe"]
         if q_passe:  # veio do botão Score do NaMiraPregão: guarda o login e tira o passe do endereço
-            premium = any(k == "plano" and v == "premium" for k, v in urllib.parse.parse_qsl(u.query))  # cada plano com as suas cores, como no site
+            plano = next((v for k, v in urllib.parse.parse_qsl(u.query) if k == "plano" and v in ("premium", "silver")), "black")  # cada plano com as suas cores, como no site
             resto = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k not in ("passe", "plano")])
             destino = u.path + ("?" + resto if resto else "")
             if not _passe_ok(q_passe[0], "score-passe"):  # passe vencido ou chave diferente: mostra a entrada (sem voltar ao site, para não ficar em círculo)
@@ -1321,12 +1321,13 @@ class Handler(BaseHTTPRequestHandler):
             exp = int(time.time()) + 12 * 3600
             cookie = _cookie_acesso(self, f"{exp}.{_assinar('score-cookie', exp)}", 12 * 3600).replace(COOKIE_ACESSO + "=", COOKIE_PASSE + "=", 1)
             seguro = "; Secure" if "Secure" in cookie else ""
-            return _redirecionar(self, destino, [cookie, f"score_plano={'premium' if premium else 'black'}; Path=/; Max-Age={12 * 3600}; SameSite=Lax{seguro}"])
+            return _redirecionar(self, destino, [cookie, f"score_plano={plano}; Path=/; Max-Age={12 * 3600}; SameSite=Lax{seguro}"])
         if _tratar_entrar_sair(self) or _barrar_sem_senha(self, u.path):
             return
         if u.path in ("/", "/index.html"):
-            premium = "score_plano=premium" in (self.headers.get("Cookie") or "").replace(" ", "")
-            return self._send(200, PAGINA.replace('<html lang="pt-BR">', '<html lang="pt-BR" class="premium">', 1) if premium else PAGINA, "text/html; charset=utf-8")
+            ck = (self.headers.get("Cookie") or "").replace(" ", "")
+            plano = "premium" if "score_plano=premium" in ck else "silver" if "score_plano=silver" in ck else ""
+            return self._send(200, PAGINA.replace('<html lang="pt-BR">', f'<html lang="pt-BR" class="{plano}">', 1) if plano else PAGINA, "text/html; charset=utf-8")
         if u.path == "/diagnostico":
             q = urllib.parse.parse_qs(u.query)
             try:
@@ -1427,6 +1428,8 @@ button{font-family:inherit}
 :root[data-theme="light"]{--bg:#F5F5F4;--surface:#ffffff;--surface2:#F1F1EF;--line:#E2E2DE;--line2:#D2D2CC;--ink:#111418;--muted:#545B66;--dim:#7A818C;--accent:#8A6A10;--accent-ink:#ffffff;--accent-soft:#f6efd9;--good:#16803c;--good-bg:#e4f5ea;--good-line:#9fd5b3;--warn:#8a4b00;--warn-bg:#fdf1dc;--warn-line:#e8c27a;--bad:#c2302f;--bad-bg:#fde8e7;--bad-line:#f0aaa6;--note:#b04a12;--note-bg:#fdece2;--note-line:#efb592;color-scheme:light}
 /* Premium: grafite com fundo rosé embaixo, como no NaMiraPregão; o Black fica no preto */
 html.premium:not([data-theme="light"]){--bg:#30353C;--line2:#4A515C}
+html.silver:not([data-theme="light"]){--bg:#30353C;--line2:#4A515C}
+html.silver:not([data-theme="light"]),html.silver:not([data-theme="light"]) body{background:radial-gradient(circle at top center,rgba(226,232,240,.14),transparent 50%) no-repeat,#30353C fixed}
 html.premium:not([data-theme="light"]),html.premium:not([data-theme="light"]) body{background:radial-gradient(circle at top center,rgba(226,232,240,.14),transparent 50%) no-repeat,linear-gradient(180deg,#30353C 0%,#30353C 22%,#6A4A4D 100%) fixed}
 .marca.marca-clara{display:none}
 :root[data-theme="light"] .marca{display:none}
