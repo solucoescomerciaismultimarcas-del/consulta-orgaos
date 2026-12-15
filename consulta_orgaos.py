@@ -1428,6 +1428,9 @@ button{font-family:inherit}
 :root[data-theme="light"]{--bg:#F5F5F4;--surface:#ffffff;--surface2:#F1F1EF;--line:#E2E2DE;--line2:#D2D2CC;--ink:#111418;--muted:#545B66;--dim:#7A818C;--accent:#8A6A10;--accent-ink:#ffffff;--accent-soft:#f6efd9;--good:#16803c;--good-bg:#e4f5ea;--good-line:#9fd5b3;--warn:#8a4b00;--warn-bg:#fdf1dc;--warn-line:#e8c27a;--bad:#c2302f;--bad-bg:#fde8e7;--bad-line:#f0aaa6;--note:#b04a12;--note-bg:#fdece2;--note-line:#efb592;color-scheme:light}
 /* Premium: grafite com fundo rosé embaixo, como no NaMiraPregão; o Black fica no preto */
 html.premium:not([data-theme="light"]){--bg:#30353C;--line2:#4A515C}
+/* Silver e Premium: cartões escuros com borda grafite e campo de busca grafite claro, igual ao site */
+html.silver:not([data-theme="light"]) :is(.busca,.ficha,.carregando,.metodo),html.premium:not([data-theme="light"]) :is(.busca,.ficha,.carregando,.metodo){background:linear-gradient(180deg,#161B21 0%,#12161B 100%);border-color:#4A515C;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.40)}
+html.silver:not([data-theme="light"]) .campo input,html.premium:not([data-theme="light"]) .campo input{background:#454B54!important;border-color:#59606B!important}
 html.silver:not([data-theme="light"]){--bg:#30353C;--line2:#4A515C}
 html.silver:not([data-theme="light"]),html.silver:not([data-theme="light"]) body{background:radial-gradient(circle at top center,rgba(226,232,240,.14),transparent 50%) no-repeat,#30353C fixed}
 html.premium:not([data-theme="light"]),html.premium:not([data-theme="light"]) body{background:radial-gradient(circle at top center,rgba(226,232,240,.14),transparent 50%) no-repeat,linear-gradient(180deg,#30353C 0%,#30353C 22%,#6A4A4D 100%) fixed}
